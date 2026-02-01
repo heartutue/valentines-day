@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine 💌</title>
+<style>
+  /* Reset */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    overflow: hidden;
+  }
+
+  .envelope-container {
+    perspective: 1200px; /* Stronger 3D perspective */
+    position: relative;
+  }
+
+  .envelope {
+    width: 350px;
+    height: 220px;
+    background: #fff;
+    border-radius: 10px;
+    position: relative;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25), inset 0 -5px 10px rgba(0,0,0,0.05);
+    overflow: hidden;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    margin: 0 auto;
+    transition: transform 0.5s ease;
+  }
+
+  /* Flap as a realistic triangle */
+  .flap {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: top center;
+    transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55), box-shadow 0.5s ease;
+    z-index: 2;
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    background: linear-gradient(145deg, #ffffff, #f0f0f0);
+    box-shadow: inset 0 5px 5px rgba(0,0,0,0.05), 0 5px 10px rgba(0,0,0,0.1);
+  }
+
+  .envelope.open .flap {
+    transform: rotateX(-160deg); /* realistic opening angle */
+    box-shadow: 0 20px 30px rgba(0,0,0,0.2); /* shadow over letter */
+  }
+
+  /* Slight tilt for envelope body when open */
+  .envelope.open {
+    transform: rotateX(5deg);
+  }
+
+  .letter {
+    position: absolute;
+    top: 50px;
+    left: 15px;
+    right: 15px;
+    bottom: 15px;
+    padding: 10px;
+    font-size: 16px;
+    line-height: 1.4;
+    color: #ff4d6d;
+    opacity: 0;
+    white-space: pre-wrap;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .envelope.open .letter {
+    opacity: 1;
+    pointer-events: auto;
+    animation: fadeIn 0.5s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  #buttons {
+    margin-top: 20px;
+    text-align: center;
+    display: none;
+  }
+
+  button {
+    font-size: 18px;
+    padding: 10px 25px;
+    margin: 10px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    transition: transform 0.3s ease, background 0.3s ease;
+  }
+
+  button:hover { filter: brightness(1.1); }
+  #yes { background-color: #ff4d6d; color: white; }
+  #no { background-color: #ccc; }
+
+  #message {
+    margin-top: 20px;
+    font-size: 22px;
+    display: none;
+    text-align: center;
+    color: #ff4d6d;
+    animation: fadeIn 0.5s ease forwards;
+  }
+
+  .gif {
+    width: 260px;
+    border-radius: 15px;
+    display: none;
+    margin-top: 20px;
+    animation: fadeIn 0.5s ease forwards;
+  }
+
+  /* Heart confetti */
+  .heart {
+    position: absolute;
+    color: #ff4d6d;
+    font-size: 12px;
+    animation: float 3s linear infinite;
+    opacity: 0.8;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+    50% { opacity: 1; }
+    100% { transform: translateY(-400px) rotate(360deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="envelope-container">
+  <div class="envelope" id="envelope">
+    <div class="flap"></div>
+    <div class="letter" id="letter"></div>
+  </div>
+</div>
+
+<div id="buttons">
+  <button id="yes">Yes 💘</button>
+  <button id="no">No 😢</button>
+</div>
+
+<div id="message">YAY!! Erkei, Buti naman...</div>
+
+<img
+  id="gif"
+  class="gif"
+  src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExOXJlMmpzMHY5YWVsYjhqcmo5d2psNDR3dTU3bDB4M3NweGpkODA5aiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3jypLWJySKjw4/giphy.gif"
+  alt="Snuggly Bambi"
+/>
+
+<script>
+const envelope = document.getElementById("envelope");
+const letter = document.getElementById("letter");
+const buttons = document.getElementById("buttons");
+const yesBtn = document.getElementById("yes");
+const noBtn = document.getElementById("no");
+const message = document.getElementById("message");
+const gif = document.getElementById("gif");
+
+const text = `Dear Haley Sulky,
+
+I hope you're having a great day, may this little letter finds you smiling!
+I just wanted to ask… May you be my Valentine? 
+
+With lots of love,
+Your Boss toyo `;
+
+let index = 0;
+
+// Heart confetti
+function createHeart() {
+  const heart = document.createElement("div");
+  heart.classList.add("heart");
+  heart.textContent = "❤️";
+  heart.style.left = Math.random() * window.innerWidth + "px";
+  heart.style.fontSize = (10 + Math.random() * 20) + "px";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 3000);
+}
+setInterval(createHeart, 300);
+
+// Open envelope
+envelope.addEventListener("click", () => {
+  envelope.classList.add("open");
+  function typeLetter() {
+    if (index < text.length) {
+      letter.textContent += text.charAt(index);
+      index++;
+      setTimeout(typeLetter, 50);
+    } else {
+      buttons.style.display = "block";
+    }
+  }
+  typeLetter();
+});
+
+// NO button fun
+let scale = 1;
+const maxScale = 1.8;
+
+noBtn.addEventListener("mouseenter", () => {
+  scale = Math.min(scale + 0.15, maxScale);
+  const btnRect = yesBtn.getBoundingClientRect();
+  const parentRect = buttons.getBoundingClientRect();
+  const maxX = parentRect.width - btnRect.width - 20;
+  const xMove = Math.floor(Math.random() * maxX) - btnRect.left + parentRect.left;
+  yesBtn.style.transform = `scale(${scale}) translate(${xMove}px, 0)`;
+});
+
+// YES click
+yesBtn.addEventListener("click", () => {
+  buttons.style.display = "none";
+  message.style.display = "block";
+  gif.style.display = "block";
+});
+</script>
+
+</body>
+</html>
